@@ -52,4 +52,36 @@ const register = async(req,res)=>{
     }
 }
 
-module.exports = register
+const login = async(req,res)=>{
+    try{
+        const {email,pass} = req.body
+        const userdata = await User.findOne({email})
+        if(!userdata){
+            return res.status(400).json({
+                success: false,
+                message: "User Not Found"
+            })
+        }
+        const vpass = await bcrypt.compare(pass, userdata.pass)
+        
+        if(!vpass){
+            return res.status(400).json({
+                success: false,
+                message: "Wrong Password"
+            })
+        }
+        res.status(200).json({
+            success: true,
+            message: "Login Successful"
+        })
+
+    }
+    catch(error){
+        res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        })
+    }
+}
+
+module.exports = {register, login}

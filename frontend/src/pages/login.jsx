@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import API from "../components/api";
 
 function Login(){
  const [formdata, setFormdata]=useState({
@@ -7,19 +8,21 @@ function Login(){
         pass:""
     })
 
-    const location = useLocation()
     const navigate = useNavigate()
-    const data = location.state
-    const onSubmit = (e)=>{
+    const onSubmit = async(e)=>{
         e.preventDefault()
-        if(data.email===formdata.email && data.pass===formdata.pass){
-            alert("Login Successful")
-            console.log(formdata.email);
-            console.log(formdata.pass);
-            navigate("/home",{state: formdata})
+        try{
+            const response = await API.post("api/auth/login",formdata)
+            if(response.data?.success === true){
+                alert(response.data?.message)
+                navigate("/home")
+            }
+            else{
+                alert(response.data?.message)
+            }
         }
-        else{
-            alert("Wrong Credentials")
+        catch(error){
+            alert(error.response?.data?.message)
         }
     }
 
